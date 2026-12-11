@@ -36,6 +36,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 	"sigs.k8s.io/controller-runtime/pkg/manager/signals"
+	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 )
 
 //go:embed manifests/*.tmpl
@@ -63,7 +64,11 @@ func main() {
 		remoteCluster = env("PAYLOAD_CLUSTER_NAME", "")
 	}
 
-	mgr, err := manager.New(ctrl.GetConfigOrDie(), manager.Options{})
+	// METRICS_BIND_ADDRESS lets a local (out-of-cluster) run move the metrics server off the default
+	// :8080 when that host port is already taken (e.g. a kind published port). Set to "0" to disable.
+	mgr, err := manager.New(ctrl.GetConfigOrDie(), manager.Options{
+		Metrics: metricsserver.Options{BindAddress: env("METRICS_BIND_ADDRESS", ":8080")},
+	})
 	if err != nil {
 		panic(err)
 	}

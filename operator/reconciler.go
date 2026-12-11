@@ -189,6 +189,7 @@ func (r *reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 				"__SCHEMA__": schemaName, "__POOL_LABEL__": r.cfg.poolLabel,
 				"__DBMIGRATE_IMAGE__": r.cfg.dbMigrateImage, "__APP_ROLE__": r.cfg.appRole,
 				"__CHMIGRATE_IMAGE__": r.cfg.chMigrateImage, "__CH_DB__": schemaName, "__BUCKET__": bucketName,
+				"__PULL_POLICY__": r.cfg.pullPolicy,
 			})
 			if err != nil {
 				return r.fail(ctx, cr, url, tenantID, org, "render tenant-stores job", err)
@@ -247,7 +248,7 @@ func (r *reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 		"__WHITELIST_DOMAIN__":  r.cfg.domainSuffix,
 		"__SECRET_NAME__":       secretName, "__SECRET_KEY__": "client-secret",
 		"__COOKIE_SECRET__": cookieSecret, "__REPLICAS__": proxyReplicas,
-		"__GATEWAY_NS__":    r.cfg.gatewayNS, "__GATEWAY_NAME__": r.cfg.gatewayName,
+		"__GATEWAY_NS__": r.cfg.gatewayNS, "__GATEWAY_NAME__": r.cfg.gatewayName,
 		"__GATEWAY_SECTION__": r.cfg.gatewaySection,
 	})
 	if err != nil {

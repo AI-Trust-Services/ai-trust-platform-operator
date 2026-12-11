@@ -131,10 +131,10 @@ func TestRandHexUnique(t *testing.T) {
 
 func TestStrOr(t *testing.T) {
 	tests := []struct {
-		name  string
-		v     interface{}
-		def   string
-		want  string
+		name string
+		v    interface{}
+		def  string
+		want string
 	}{
 		{"nil input", nil, "default", "default"},
 		{"empty string", "", "default", "default"},
@@ -351,19 +351,19 @@ func TestRender(t *testing.T) {
 	t.Run("placeholder substitution", func(t *testing.T) {
 		// oauth2-proxy-org.tmpl uses __ORG__ — verify substitution works
 		doc, err := r.render("oauth2-proxy-org.tmpl", map[string]string{
-			"__ORG__":              "testorg",
-			"__NS__":               "aitrust-msp",
-			"__ORG_HOST__":         "ai-trust-testorg.example.com",
+			"__ORG__":               "testorg",
+			"__NS__":                "aitrust-msp",
+			"__ORG_HOST__":          "ai-trust-testorg.example.com",
 			"__KC_INTERNAL_REALM__": "http://keycloak/realms/testorg",
-			"__KC_PUBLIC_REALM__":  "https://keycloak/realms/testorg",
-			"__WHITELIST_DOMAIN__": "example.com",
-			"__SECRET_NAME__":      "aitrust-oauth2-testorg",
-			"__SECRET_KEY__":       "client-secret",
-			"__COOKIE_SECRET__":    "abc123",
-			"__REPLICAS__":         "1",
-			"__GATEWAY_NS__":       "platform-mesh-system",
-			"__GATEWAY_NAME__":     "k8sapi-gateway",
-			"__GATEWAY_SECTION__":  "terminate-wildstar",
+			"__KC_PUBLIC_REALM__":   "https://keycloak/realms/testorg",
+			"__WHITELIST_DOMAIN__":  "example.com",
+			"__SECRET_NAME__":       "aitrust-oauth2-testorg",
+			"__SECRET_KEY__":        "client-secret",
+			"__COOKIE_SECRET__":     "abc123",
+			"__REPLICAS__":          "1",
+			"__GATEWAY_NS__":        "platform-mesh-system",
+			"__GATEWAY_NAME__":      "k8sapi-gateway",
+			"__GATEWAY_SECTION__":   "terminate-wildstar",
 		})
 		if err != nil {
 			t.Fatalf("render failed: %v", err)
