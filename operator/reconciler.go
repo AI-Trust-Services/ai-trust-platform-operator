@@ -226,10 +226,14 @@ func (r *reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 	}
 	jobName := dnsSafe("kc-client-" + org)
 	if !r.jobExists(ctx, r.cfg.providerNS, jobName) {
+		kcOrigin := url
+		if r.cfg.oauth2RedirectBase != "" {
+			kcOrigin = r.cfg.oauth2RedirectBase
+		}
 		doc, err := r.render("keycloak-client-job.tmpl", map[string]string{
 			"__JOB_NAME__": jobName, "__NS__": r.cfg.providerNS, "__ORG__": org,
 			"__POOL_LABEL__": r.cfg.poolLabel, "__KC_INTERNAL__": r.cfg.kcInternal,
-			"__CB_URL__": url + "/oauth2/callback", "__ORIGIN__": url,
+			"__CB_URL__": kcOrigin + "/oauth2/callback", "__ORIGIN__": kcOrigin,
 			"__CLIENT_ID__": "aitrust-app", "__SECRET_NAME__": secretName, "__SECRET_KEY__": "client-secret",
 		})
 		if err != nil {
@@ -241,6 +245,12 @@ func (r *reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 	}
 
 	// ---- 3. per-org oauth2-proxy + Service + HTTPRoute + ReferenceGrant --------
+	redirectURL := "https://" + orgHost + "/oauth2/callback"
+	cookieSecure := "true"
+	if r.cfg.oauth2RedirectBase != "" {
+		redirectURL = r.cfg.oauth2RedirectBase + "/oauth2/callback"
+		cookieSecure = "false"
+	}
 	proxyDoc, err := r.render("oauth2-proxy-org.tmpl", map[string]string{
 		"__ORG__": org, "__NS__": r.cfg.providerNS, "__ORG_HOST__": orgHost,
 		"__KC_INTERNAL_REALM__": r.cfg.kcInternal + "/realms/" + org,
@@ -250,6 +260,8 @@ func (r *reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 		"__COOKIE_SECRET__": cookieSecret, "__REPLICAS__": proxyReplicas,
 		"__GATEWAY_NS__": r.cfg.gatewayNS, "__GATEWAY_NAME__": r.cfg.gatewayName,
 		"__GATEWAY_SECTION__": r.cfg.gatewaySection,
+		"__REDIRECT_URL__":    redirectURL,
+		"__COOKIE_SECURE__":   cookieSecure,
 	})
 	if err != nil {
 		return r.fail(ctx, cr, url, tenantID, org, "render oauth2-proxy", err)

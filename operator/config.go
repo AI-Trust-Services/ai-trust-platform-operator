@@ -45,7 +45,8 @@ type config struct {
 	localNS           string // the controller's OWN namespace on prod (aitrust-remote) — where local Jobs run
 	prodMeshAdminNS   string // prod mesh keycloak-admin secret ns
 	prodMeshAdminName string // prod mesh keycloak-admin secret name
-	federated         bool   // FEDERATION_MODE=federated → cross-cluster; false → single-cluster (local)
+	oauth2RedirectBase string // OAUTH2_REDIRECT_BASE_URL — when set, overrides redirect-url to <base>/oauth2/callback and disables cookie-secure (local dev)
+	federated          bool   // FEDERATION_MODE=federated → cross-cluster; false → single-cluster (local)
 }
 
 func cfg() config {
@@ -79,5 +80,6 @@ func cfg() config {
 		localNS:           env("LOCAL_NS", "aitrust-remote"),
 		prodMeshAdminNS:   env("PROD_MESH_KC_ADMIN_NS", "platform-mesh-system"),
 		prodMeshAdminName: env("PROD_MESH_KC_ADMIN_SECRET", "keycloak-admin"),
+		oauth2RedirectBase: env("OAUTH2_REDIRECT_BASE_URL", ""),
 	}
 }

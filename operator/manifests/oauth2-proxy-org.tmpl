@@ -41,12 +41,12 @@ spec:
             - --skip-provider-button=true
             - --insecure-oidc-skip-issuer-verification=true
             - --insecure-oidc-allow-unverified-email=true
-            - --redirect-url=https://__ORG_HOST__/oauth2/callback
+            - --redirect-url=__REDIRECT_URL__
             - --upstream=http://shell:80
             - --http-address=0.0.0.0:4180
             - --reverse-proxy=true
             - --cookie-secret=__COOKIE_SECRET__
-            - --cookie-secure=true
+            - --cookie-secure=__COOKIE_SECURE__
             - --email-domain=*
             - --pass-authorization-header=true
             - --pass-access-token=true

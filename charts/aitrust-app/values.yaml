@@ -30,6 +30,7 @@ operator:
   chMigrateImage: ghcr.io/ai-trust-services/aitrust-clickhouse-migrate:latest
   appDbRole: ai_trust_app         # non-superuser runtime Postgres role granted on each tenant schema
   federationMode: local           # FEDERATION_MODE: local (default) or federated (cross-cluster)
+  oauth2RedirectBaseUrl: ""       # OAUTH2_REDIRECT_BASE_URL — override redirect-url for local dev (e.g. http://localhost:8082); empty = use https://<orgHost>
 
 # api-syncagent: mirrors the Subscription CR spec-down / status-up between the kcp
 # provider workspace and this shoot.
