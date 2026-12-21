@@ -364,6 +364,8 @@ func TestRender(t *testing.T) {
 			"__GATEWAY_NS__":        "platform-mesh-system",
 			"__GATEWAY_NAME__":      "k8sapi-gateway",
 			"__GATEWAY_SECTION__":   "terminate-wildstar",
+			"__REDIRECT_URL__":      "https://ai-trust-testorg.example.com/oauth2/callback",
+			"__COOKIE_SECURE__":     "true",
 		})
 		if err != nil {
 			t.Fatalf("render failed: %v", err)
