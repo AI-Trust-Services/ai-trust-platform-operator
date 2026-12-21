@@ -3,6 +3,10 @@ kind: ServiceAccount
 metadata:
   name: aitrust-operator
   namespace: {{ .Release.Namespace }}
+{{- if ((.Values.imagePullSecret).name) }}
+imagePullSecrets:
+- name: {{ .Values.imagePullSecret.name }}
+{{- end }}
 ---
 # Cluster-scoped: the MT operator provisions per-tenant realms + tenant_id isolation inside the ONE
 # shared app, and may patch shared Gateway/HTTPRoutes/ReferenceGrants in the gateway namespace. This
@@ -97,6 +101,9 @@ spec:
         - { name: CHMIGRATE_IMAGE, value: "{{ .Values.operator.chMigrateImage }}" }
         - { name: APP_DB_ROLE, value: "{{ .Values.operator.appDbRole }}" }
         - { name: FEDERATION_MODE, value: "{{ .Values.operator.federationMode }}" }
+        {{- if .Values.operator.oauth2RedirectBaseUrl }}
+        - { name: OAUTH2_REDIRECT_BASE_URL, value: "{{ .Values.operator.oauth2RedirectBaseUrl }}" }
+        {{- end }}
         resources:
           requests: { cpu: 50m, memory: 64Mi }
           limits: { cpu: 500m, memory: 256Mi }

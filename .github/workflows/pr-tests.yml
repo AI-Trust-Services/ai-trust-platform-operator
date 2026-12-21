@@ -1,0 +1,79 @@
+name: Operator Tests
+
+# Triggered by adding the "run-tests" label to a PR — mirrors the label-gated
+# pattern of e2e-system-tests.yml in ai-trust-platform.
+#
+# Runs the aitrust-operator Go test suite: format check, vet, unit tests and
+# envtest-based integration tests. No cluster or secrets required.
+#
+# Usage: add the "run-tests" label to an open PR. To re-run after new commits,
+# remove and re-add the label. (Automatic-on-push is a planned phase 2.)
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: operator-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Operator Tests
+    runs-on: ubuntu-latest
+    if: github.event.label.name == 'run-tests'
+    defaults:
+      run:
+        working-directory: operator
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_SHA:    ${{ github.event.pull_request.head.sha }}
+      GH_TOKEN:  ${{ secrets.GITHUB_TOKEN }}
+      # Tests go through cfg() → mustEnv("OPENFGA_STORE_ID"); any non-empty value
+      # satisfies it (no real OpenFGA store is contacted in unit/envtest runs).
+      OPENFGA_STORE_ID: test-store
+
+    steps:
+      - name: Check out PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PR_SHA }}
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: operator/go.mod
+          cache-dependency-path: operator/go.sum
+
+      - name: Format check
+        run: make fmt
+
+      - name: Vet
+        run: make vet
+
+      - name: Unit tests
+        run: make test
+
+      - name: Install setup-envtest
+        run: go install sigs.k8s.io/controller-runtime/tools/setup-envtest@release-0.24
+
+      - name: Integration tests
+        run: make test-integration
+
+      - name: Post success comment
+        if: success()
+        run: |
+          gh pr comment "${PR_NUMBER}" \
+            --repo "${{ github.repository }}" \
+            --body "✅ Operator tests passed (\`${PR_SHA::12}\`)."
+
+      - name: Post failure comment
+        if: failure()
+        run: |
+          gh pr comment "${PR_NUMBER}" \
+            --repo "${{ github.repository }}" \
+            --body "❌ Operator tests failed — see [run logs](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})"

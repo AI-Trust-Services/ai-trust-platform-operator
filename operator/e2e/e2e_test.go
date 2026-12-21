@@ -97,7 +97,9 @@ func TestMain(m *testing.M) {
 
 // ---- Keycloak helpers -------------------------------------------------------
 
-func kcBase() string { return strings.TrimRight(envOr("KC_ADMIN_URL", "https://portal.localhost:8443/keycloak"), "/") }
+func kcBase() string {
+	return strings.TrimRight(envOr("KC_ADMIN_URL", "https://portal.localhost:8443/keycloak"), "/")
+}
 func kcUser() string { return envOr("KC_ADMIN_USER", "keycloak-admin") }
 func kcPass() string { return envOr("KC_ADMIN_PASS", "admin") }
 

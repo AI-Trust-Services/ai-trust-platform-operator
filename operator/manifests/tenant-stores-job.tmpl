@@ -36,7 +36,7 @@ spec:
           command: ["sh","-c","until nc -z postgres 5432; do echo waiting-pg; sleep 2; done"]
         - name: ch-migrate
           image: __CHMIGRATE_IMAGE__
-          imagePullPolicy: Always
+          imagePullPolicy: __PULL_POLICY__
           env:
             - { name: CLICKHOUSE_HOST, value: clickhouse }
             - { name: CLICKHOUSE_PORT, value: "8123" }
@@ -68,7 +68,7 @@ spec:
       containers:
         - name: provision
           image: __DBMIGRATE_IMAGE__
-          imagePullPolicy: Always
+          imagePullPolicy: __PULL_POLICY__
           env:
             # OWNER connection (postgres) — creates the schema, builds tables, bypasses RLS for DDL.
             - { name: DATABASE_URL, valueFrom: { secretKeyRef: { name: app-secrets, key: DATABASE_URL } } }
